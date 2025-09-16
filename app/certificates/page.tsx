@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -21,88 +21,64 @@ import {
   Verified,
 } from "lucide-react"
 
-interface Certificate {
-  id: string
-  deviceName: string
-  deviceId: string
-  userName: string
-  wipeDate: string
-  wipeTime: string
-  partitions: string[]
-  algorithm: string
-  passes: number
-  status: "verified" | "pending"
+interface CertificateItem { id: string }
+interface CertificateDetail {
+  cert_id: string
+  device: string
+  size: string
+  serial: string
+  method: string
+  verification: string
   signature: string
 }
 
 export default function CertificatesPage() {
-  const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null)
+  const [selectedCertificate, setSelectedCertificate] = useState<CertificateDetail | null>(null)
   const [verificationId, setVerificationId] = useState("")
+  const [certificates, setCertificates] = useState<CertificateItem[]>([])
 
-  // Mock certificates data
-  const certificates: Certificate[] = [
-    {
-      id: "CERT-2024-001",
-      deviceName: "Samsung SSD 970 EVO",
-      deviceId: "S4EWNX0N123456",
-      userName: "John Doe",
-      wipeDate: "2024-01-15",
-      wipeTime: "14:30:25 UTC",
-      partitions: ["C: (Windows)", "D: (Data)"],
-      algorithm: "DoD 5220.22-M",
-      passes: 3,
-      status: "verified",
-      signature: "SHA256:a1b2c3d4e5f6...",
-    },
-    {
-      id: "CERT-2024-002",
-      deviceName: "WD Blue HDD",
-      deviceId: "WD-WCC4N7123456",
-      userName: "John Doe",
-      wipeDate: "2024-01-10",
-      wipeTime: "09:15:42 UTC",
-      partitions: ["E: (Storage)", "F: (Backup)"],
-      algorithm: "NIST 800-88",
-      passes: 1,
-      status: "verified",
-      signature: "SHA256:f6e5d4c3b2a1...",
-    },
-    {
-      id: "CERT-2024-003",
-      deviceName: "Kingston DataTraveler",
-      deviceId: "KDT-USB123456",
-      userName: "John Doe",
-      wipeDate: "2024-01-08",
-      wipeTime: "16:45:18 UTC",
-      partitions: ["G: (Removable)"],
-      algorithm: "Random Overwrite",
-      passes: 1,
-      status: "verified",
-      signature: "SHA256:123456abcdef...",
-    },
-  ]
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const r = await fetch("/api/py/certificates", { cache: "no-store" })
+        const j = await r.json()
+        const ids: string[] = j.certificates || []
+        setCertificates(ids.map((id) => ({ id })))
+      } catch {}
+    }
+    load()
+  }, [])
 
-  const handleDownloadPDF = (certificate: Certificate) => {
-    // Mock PDF download
-    console.log("Downloading PDF for certificate:", certificate.id)
+  const handleDownloadPDF = (certificate: CertificateDetail) => {
+    window.location.href = `/api/py/certificates/${certificate.cert_id}/pdf`
   }
 
-  const handleDownloadJSON = (certificate: Certificate) => {
-    // Mock JSON download
+  const handleDownloadJSON = (certificate: CertificateDetail) => {
     const jsonData = JSON.stringify(certificate, null, 2)
     const blob = new Blob([jsonData], { type: "application/json" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `${certificate.id}.json`
+    a.download = `${certificate.cert_id}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
 
-  const handleVerifyCertificate = () => {
-    const cert = certificates.find((c) => c.id === verificationId)
-    if (cert) {
-      setSelectedCertificate(cert)
+  const handleVerifyCertificate = async () => {
+    if (!verificationId) return
+    // Fetch details to display
+    const det = await fetch(`/api/py/certificates/${verificationId}`, { cache: "no-store" })
+    if (det.ok) setSelectedCertificate(await det.json())
+    // Ask backend to verify signature via public key
+    const r = await fetch(`/api/py/certificates/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cert_id: verificationId }),
+    })
+    if (r.ok) {
+      const res = await r.json()
+      // Optional: surface verified state in UI later
+      console.log("verify:", res)
     }
   }
 
@@ -124,9 +100,12 @@ export default function CertificatesPage() {
                 <Card
                   key={certificate.id}
                   className={`bg-card border-border cursor-pointer transition-all hover:border-accent ${
-                    selectedCertificate?.id === certificate.id ? "border-accent glow-accent" : ""
+                    selectedCertificate?.cert_id === certificate.id ? "border-accent glow-accent" : ""
                   }`}
-                  onClick={() => setSelectedCertificate(certificate)}
+                  onClick={async () => {
+                    const r = await fetch(`/api/py/certificates/${certificate.id}`, { cache: "no-store" })
+                    if (r.ok) setSelectedCertificate(await r.json())
+                  }}
                 >
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
@@ -136,33 +115,16 @@ export default function CertificatesPage() {
                         </div>
                         <div>
                           <h3 className="font-semibold">{certificate.id}</h3>
-                          <p className="text-sm text-muted-foreground">{certificate.deviceName}</p>
+                          <p className="text-sm text-muted-foreground">Certificate</p>
                         </div>
                       </div>
-                      <Badge className="bg-accent text-accent-foreground">
+                      <Badge className="bg-accent text-accent-foreground hover:text-accent ">
                         <CheckCircle className="h-3 w-3 mr-1" />
                         Verified
                       </Badge>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div>
-                        <span className="text-muted-foreground">Date:</span>
-                        <span className="ml-2">{certificate.wipeDate}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Algorithm:</span>
-                        <span className="ml-2">{certificate.algorithm}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Partitions:</span>
-                        <span className="ml-2">{certificate.partitions.length}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Passes:</span>
-                        <span className="ml-2">{certificate.passes}</span>
-                      </div>
-                    </div>
+                    <div className="text-sm text-muted-foreground">Click to view details</div>
 
                     <div className="flex gap-2 mt-4">
                       <Button
@@ -335,7 +297,7 @@ export default function CertificatesPage() {
                   <div className="flex gap-2">
                     <Button
                       onClick={() => handleDownloadPDF(selectedCertificate)}
-                      className="flex-1 bg-accent text-accent-foreground hover:glow-accent"
+                      className="flex-1 bg-accent text-accent-foreground hover:text-accent hover:glow-accent"
                     >
                       <Download className="h-4 w-4 mr-2" />
                       Download PDF
@@ -343,7 +305,7 @@ export default function CertificatesPage() {
                     <Button
                       onClick={() => handleDownloadJSON(selectedCertificate)}
                       variant="outline"
-                      className="flex-1 bg-transparent"
+                      className="flex-1 bg-accent text-accent-foreground hover:text-accent hover:glow-accent"
                     >
                       <Download className="h-4 w-4 mr-2" />
                       Download JSON

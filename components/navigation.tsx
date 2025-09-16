@@ -29,7 +29,7 @@ export function Navigation() {
               <ShieldLockIcon className="h-8 w-8 text-accent" />
               <RecycleIcon className="h-6 w-6 text-secondary" />
             </div>
-            <span className="text-xl font-bold text-glow">SecureWipe</span>
+            <span className="text-xl font-bold text-glow">CyberClean</span>
           </Link>
 
           {/* Desktop Navigation */}

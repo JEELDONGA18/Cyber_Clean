@@ -10,7 +10,7 @@ let cached = (global as any).mongoose;
 
 if (!cached) {
   cached = (global as any).mongoose = { conn: null, promise: null };
-}
+} 
 
 export async function connectDB() {
   if (cached.conn) return cached.conn;
@@ -18,7 +18,7 @@ export async function connectDB() {
   if (!cached.promise) {
     cached.promise = mongoose
       .connect(MONGODB_URI, {
-        dbName: "mydb", // replace with your db name
+        dbName: "Jeel", // replace with your db name
         bufferCommands: false,
       })
       .then(() => console.log("database connected")

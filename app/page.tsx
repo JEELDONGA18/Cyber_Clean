@@ -15,7 +15,7 @@ export default function LandingPage() {
               <ShieldLockIcon className="h-8 w-8 text-accent" />
               <RecycleIcon className="h-6 w-6 text-secondary" />
             </div>
-            <span className="text-xl font-bold text-glow">SecureWipe</span>
+            <span className="text-xl font-bold text-glow">CyberClean</span>
           </div>
           <div className="flex items-center gap-4">
             <Link href="/login">
@@ -24,7 +24,7 @@ export default function LandingPage() {
               </Button>
             </Link>
             <Link href="/signup">
-              <Button className="bg-accent text-accent-foreground hover:glow-accent">Sign Up</Button>
+              <Button className="bg-accent text-accent-foreground  hover:text-accent hover:glow-accent">Sign Up</Button>
             </Link>
           </div>
         </div>
@@ -47,7 +47,7 @@ export default function LandingPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/dashboard">
-              <Button size="lg" className="bg-accent text-accent-foreground hover:glow-accent text-lg px-8 py-3">
+              <Button size="lg" className="bg-accent text-accent-foreground hover:glow-accent hover:text-accent text-lg px-8 py-3">
                 Get Started
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
@@ -66,7 +66,7 @@ export default function LandingPage() {
       {/* Solution Steps */}
       <section className="py-20 px-4">
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-center mb-12 text-glow">How SecureWipe Works</h2>
+          <h2 className="text-3xl font-bold text-center mb-12 text-glow">How CyberClean Works</h2>
           <div className="grid md:grid-cols-3 gap-8">
             <Card className="bg-card border-border hover:border-accent transition-colors group">
               <CardContent className="p-8 text-center">
@@ -177,7 +177,7 @@ export default function LandingPage() {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <ShieldLockIcon className="h-6 w-6 text-accent" />
-                <span className="font-bold text-glow">SecureWipe</span>
+                <span className="font-bold text-glow">CyberClean</span>
               </div>
               <p className="text-sm text-muted-foreground">
                 Professional data wiping solution for secure device recycling and privacy protection.
@@ -227,7 +227,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; 2024 SecureWipe. All rights reserved. Protecting your privacy, promoting sustainability.</p>
+            <p>&copy; 2024 CyberClean. All rights reserved. Protecting your privacy, promoting sustainability.</p>
           </div>
         </div>
       </footer>

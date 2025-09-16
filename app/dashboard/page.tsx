@@ -64,7 +64,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <Link href="/data-wipe">
-                  <Button size="lg" className="bg-accent text-accent-foreground hover:glow-accent">
+                  <Button size="lg" className="bg-accent text-accent-foreground hover:text-accent  hover:glow-accent">
                     <Play className="h-5 w-5 mr-2" />
                     Start Data Wipe
                   </Button>

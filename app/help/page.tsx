@@ -41,7 +41,7 @@ export default function HelpPage() {
           <div className="text-center mb-12">
             <h1 className="text-3xl font-bold mb-4 text-glow">Help & Support</h1>
             <p className="text-muted-foreground text-lg">
-              Get answers to common questions and learn how to use SecureWipe effectively.
+              Get answers to common questions and learn how to use CyberClean effectively.
             </p>
           </div>
 
@@ -54,7 +54,7 @@ export default function HelpPage() {
                 </div>
                 <h3 className="font-semibold mb-2">Live Chat</h3>
                 <p className="text-sm text-muted-foreground mb-4">Get instant help from our support team</p>
-                <Button className="bg-accent text-accent-foreground hover:glow-accent">Start Chat</Button>
+                <Button className="bg-accent text-accent-foreground hover:text-accent hover:glow-accent">Start Chat</Button>
               </CardContent>
             </Card>
 
@@ -92,7 +92,7 @@ export default function HelpPage() {
                 <HelpCircle className="h-5 w-5 text-accent" />
                 Frequently Asked Questions
               </CardTitle>
-              <CardDescription>Common questions about SecureWipe and data security</CardDescription>
+              <CardDescription>Common questions about CyberClean and data security</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -17,6 +17,8 @@ interface StorageDevice {
   size: string
   partitions: string[]
   selected: boolean
+  sizeBytes?: number
+  freeBytes?: number
 }
 
 export default function DataWipePage() {
@@ -25,33 +27,32 @@ export default function DataWipePage() {
   const [currentOperation, setCurrentOperation] = useState("")
   const [permissionGranted, setPermissionGranted] = useState(false)
 
-  // Mock storage devices
-  const [devices, setDevices] = useState<StorageDevice[]>([
-    {
-      id: "ssd-1",
-      name: "Samsung SSD 970 EVO",
-      type: "ssd",
-      size: "500GB",
-      partitions: ["C: (Windows)", "D: (Data)"],
-      selected: false,
-    },
-    {
-      id: "hdd-1",
-      name: "WD Blue HDD",
-      type: "hdd",
-      size: "1TB",
-      partitions: ["E: (Storage)", "F: (Backup)"],
-      selected: false,
-    },
-    {
-      id: "usb-1",
-      name: "Kingston DataTraveler",
-      type: "usb",
-      size: "32GB",
-      partitions: ["G: (Removable)"],
-      selected: false,
-    },
-  ])
+  const [devices, setDevices] = useState<StorageDevice[]>([])
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch("/api/py/devices", { cache: "no-store" })
+        const json = await res.json()
+        const mapped: StorageDevice[] = (json.devices || []).map((d: any) => ({
+          id: d.id,
+          name: d.name,
+          type: "ssd",
+          size: `${(d.sizeBytes / (1024 ** 3)).toFixed(0)}GB`,
+          partitions: [d.mount],
+          selected: false,
+          sizeBytes: d.sizeBytes,
+          freeBytes: d.freeBytes,
+        }))
+        setDevices(mapped)
+      } catch (e) {
+        // leave empty or set fallback
+      }
+    }
+    if (permissionGranted) {
+      load()
+    }
+  }, [permissionGranted])
 
   const handlePermissionGrant = () => {
     setPermissionGranted(true)
@@ -71,7 +72,7 @@ export default function DataWipePage() {
 
   const simulateWipeProcess = () => {
     const operations = [
-      "Initializing secure wipe process...",
+      "Initializing Cyber Clean process...",
       "Scanning selected storage devices...",
       "Beginning DoD 5220.22-M standard wipe...",
       "Pass 1/3: Writing random data...",
@@ -124,7 +125,7 @@ export default function DataWipePage() {
                 </div>
                 <CardTitle className="text-2xl">Grant Storage Access</CardTitle>
                 <CardDescription>
-                  SecureWipe needs permission to access your local storage devices for secure data wiping.
+                  CyberClean needs permission to access your local storage devices for secure data wiping.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -157,7 +158,7 @@ export default function DataWipePage() {
                 <Button
                   onClick={handlePermissionGrant}
                   disabled={!permissionGranted}
-                  className="w-full bg-accent text-accent-foreground hover:glow-accent"
+                  className="w-full bg-accent text-accent-foreground hover:text-accent hover:glow-accent"
                   size="lg"
                 >
                   Grant Access & Continue
@@ -205,6 +206,15 @@ export default function DataWipePage() {
                           {device.partitions.length} partition{device.partitions.length > 1 ? "s" : ""}
                         </Badge>
                         <div className="text-xs text-muted-foreground">{device.partitions.join(", ")}</div>
+                        {device.sizeBytes && device.freeBytes !== undefined && (
+                          <div className="mt-2 w-56">
+                            <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
+                              <span>Free {(device.freeBytes! / (1024 ** 3)).toFixed(0)}GB</span>
+                              <span>Total {(device.sizeBytes! / (1024 ** 3)).toFixed(0)}GB</span>
+                            </div>
+                            <Progress value={Math.max(0, Math.min(100, (1 - (device.freeBytes! / device.sizeBytes!)) * 100))} className="h-1.5" />
+                          </div>
+                        )}
                       </div>
                     </div>
                   </CardContent>
@@ -251,7 +261,7 @@ export default function DataWipePage() {
                 <div className="w-16 h-16 bg-destructive rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
                   <FileX className="h-8 w-8 text-destructive-foreground" />
                 </div>
-                <CardTitle className="text-2xl">Secure Wipe in Progress</CardTitle>
+                <CardTitle className="text-2xl">Cyber Clean in Progress</CardTitle>
                 <CardDescription>
                   Please do not disconnect or power off your device during this process.
                 </CardDescription>
